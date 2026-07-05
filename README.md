@@ -39,7 +39,7 @@ Copy `.github/workflows/skill-lint.yml`. PRs touching any `SKILL.md` get audited
 ## Install as a Claude Code plugin
 
 ```
-claude plugin marketplace add <your-gh-user>/skill-lint
+claude plugin marketplace add jlandon92jl-crypto/skill-lint
 ```
 
 MIT.
