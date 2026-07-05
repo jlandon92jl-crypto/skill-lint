@@ -1,0 +1,9 @@
+{
+  "name": "skill-lint",
+  "version": "0.1.0",
+  "description": "Token-budget linter for agent skills. Real tokenizer counts, per-skill budgets, CI enforcement.",
+  "author": { "name": "Joey Landon" },
+  "license": "MIT",
+  "keywords": ["skills", "tokens", "lint", "ci", "budget"],
+  "skills": "./skills/"
+}

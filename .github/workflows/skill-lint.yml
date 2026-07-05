@@ -1,0 +1,19 @@
+name: skill-lint
+on:
+  pull_request:
+    paths: ["**/SKILL.md", ".skillbudget.json"]
+  push:
+    branches: [main]
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Install tiktoken (optional, better counts)
+        run: pip install tiktoken
+      - name: Audit skill token budgets
+        run: python3 scripts/skill_lint.py audit .
+        # Exact counts instead: set ANTHROPIC_API_KEY as a repo secret and
+        # add:  env: { ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }} }
