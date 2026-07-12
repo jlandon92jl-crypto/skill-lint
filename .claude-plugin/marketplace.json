@@ -1,5 +1,0 @@
-{
-  "name": "skill-lint",
-  "owner": { "name": "Joey Landon" },
-  "plugins": [ { "name": "skill-lint", "source": "./" } ]
-}
