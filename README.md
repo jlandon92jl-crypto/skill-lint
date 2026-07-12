@@ -1,45 +1,30 @@
-# skill-lint
+# my-robo
 
-Token-budget linter for agent skills (Claude Code / Cursor / any SKILL.md ecosystem).
+Personal robotics project repository.
 
-Every skill you install costs tokens twice: its frontmatter description is loaded on **every session**, and its body is loaded on **every trigger**. Existing "skill optimizer" guides score this with line counts and ASCII-art heuristics. Lines are not tokens. skill-lint measures the real thing and fails your build when a skill gets fat.
+## Joey1111 files
 
-## What it does
+All Joey1111 project files live in the [`Joey1111/`](Joey1111/) directory.
 
-- **Real token counts** — Anthropic `count_tokens` API (exact) when `ANTHROPIC_API_KEY` is set, `tiktoken` as a close proxy, or a clearly-labeled heuristic. The active backend is printed on every run.
-- **Frontmatter vs body split** — the always-loaded cost vs the on-trigger cost, reported separately with separate budgets.
-- **Budgets in CI** — `.skillbudget.json` sets a default budget, a metadata budget, and per-skill overrides. `audit` exits 1 on violation.
-- **Delta tracking** — commit a baseline, and every audit shows per-skill token drift.
-- **Findings** — oversized embedded code blocks, decoration/box-art, huge tables, dead relative links.
+## Getting started
 
-## Quick start
+1. Add or update files under `Joey1111/`.
+2. Install any project-specific dependencies listed in that folder.
+3. Run the entry point documented in `Joey1111/README.md`.
+
+## Repository setup
+
+This branch is prepared as the initial content for a new GitHub repository named `my-robo`.
+
+If the remote repository does not exist yet, create it at:
+
+`https://github.com/new` → name it **my-robo**
+
+Then point this project at the new remote and push:
 
 ```bash
-python3 scripts/skill_lint.py analyze skills/my-skill     # one skill, full breakdown
-python3 scripts/skill_lint.py audit .                     # all skills vs budgets (CI)
-python3 scripts/skill_lint.py baseline .                  # snapshot for delta tracking
-```
-
-No required dependencies (pure stdlib). `pip install tiktoken` for better counts without an API key.
-
-## CI
-
-Copy `.github/workflows/skill-lint.yml`. PRs touching any `SKILL.md` get audited; the build fails if a skill exceeds its budget.
-
-## Config
-
-```json
-{
-  "default_budget": 1500,
-  "metadata_budget": 200,
-  "overrides": { "skills/big-legit-skill": 4000 }
-}
-```
-
-## Install as a Claude Code plugin
-
-```
-claude plugin marketplace add jlandon92jl-crypto/skill-lint
+git remote set-url origin https://github.com/jlandon92jl-crypto/my-robo.git
+git push -u origin cursor/my-robo-7641
 ```
 
 MIT.
