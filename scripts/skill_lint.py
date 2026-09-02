@@ -46,6 +46,7 @@ class Tokenizer:
     def __init__(self, force=None):
         self.method = "heuristic"
         self._enc = None
+        self._api_key = None
         api_key = os.environ.get("ANTHROPIC_API_KEY")
         if force in (None, "api") and api_key:
             self.method = "anthropic-api"
@@ -122,16 +123,6 @@ def sections(body):
     for i, (s, e) in enumerate(bounds):
         nxt = bounds[i + 1][0] if i + 1 < len(bounds) else len(body)
         out.append((body[s:e].strip(), body[e:nxt]))
-    return out
-
-
-def _old_sections(body):
-    parts = re.split(r"^(#{1,2} .*)$", body, flags=re.MULTILINE)
-    out = []
-    if parts[0].strip():
-        out.append(("(preamble)", parts[0]))
-    for i in range(1, len(parts) - 1, 2):
-        out.append((parts[i].strip(), parts[i + 1]))
     return out
 
 
@@ -233,9 +224,7 @@ def cmd_audit(args, tok):
     if bp.exists():
         baseline = json.loads(bp.read_text(encoding="utf-8")).get("skills", {})
 
-    print("skill-lint audit - %s   [tokenizer: %s]" % (root, tok.method))
-    print("%-42s %6s %7s %7s %7s  status" % ("skill", "meta", "body", "budget", "dBase"))
-    print("-" * 84)
+    rows = []
     failures = 0
     for s in skills:
         rel = str(s.parent.relative_to(root)).replace("\\", "/")
@@ -243,19 +232,38 @@ def cmd_audit(args, tok):
         b = budget_for(cfg, rel)
         over_body = m["body_tokens"] > b
         over_meta = m["meta_tokens"] > int(cfg["metadata_budget"])
-        delta = ""
-        if rel in baseline:
-            d = m["body_tokens"] - baseline[rel]["body_tokens"]
-            delta = "%+d" % d
         status = "OK"
         if over_body or over_meta:
             failures += 1
-            status = "OVER BODY" if over_body else "OVER META"
             if over_body and over_meta:
                 status = "OVER BOTH"
-        print("%-42s %6d %7d %7d %7s  %s" % (rel, m["meta_tokens"], m["body_tokens"], b, delta, status))
-        if args.verbose:
-            for x in findings_for(m["_body"], s.parent):
+            else:
+                status = "OVER BODY" if over_body else "OVER META"
+        rows.append({
+            "skill": rel,
+            "meta_tokens": m["meta_tokens"],
+            "body_tokens": m["body_tokens"],
+            "budget": b,
+            "delta": m["body_tokens"] - baseline[rel]["body_tokens"] if rel in baseline else None,
+            "status": status,
+            "findings": findings_for(m["_body"], s.parent),
+        })
+
+    if getattr(args, "json", False):
+        json.dump({"tokenizer": tok.method, "root": str(root),
+                   "failures": failures, "skills": rows}, sys.stdout, indent=2)
+        sys.stdout.write("\n")
+        return 1 if failures else 0
+
+    print("skill-lint audit - %s   [tokenizer: %s]" % (root, tok.method))
+    print("%-42s %6s %7s %7s %7s  status" % ("skill", "meta", "body", "budget", "dBase"))
+    print("-" * 84)
+    for r in rows:
+        delta = "%+d" % r["delta"] if r["delta"] is not None else ""
+        print("%-42s %6d %7d %7d %7s  %s"
+              % (r["skill"], r["meta_tokens"], r["body_tokens"], r["budget"], delta, r["status"]))
+        if getattr(args, "verbose", False):
+            for x in r["findings"]:
                 print("    - %s" % x)
     print("-" * 84)
     if failures:
@@ -299,19 +307,14 @@ def main():
     u = sub.add_parser("audit", help="all skills vs budgets; exit 1 on violation")
     u.add_argument("path")
     u.add_argument("-v", "--verbose", action="store_true", help="show findings per skill")
+    u.add_argument("--json", action="store_true", help="machine-readable output for CI")
     b = sub.add_parser("baseline", help="save current counts for delta tracking")
     b.add_argument("path")
     c = sub.add_parser("count", help="raw token counts for files")
     c.add_argument("files", nargs="+")
 
     args = ap.parse_args()
-    force = args.tokenizer
-    if force == "heuristic":
-        tok = Tokenizer(force="none")
-        tok.method = "heuristic"
-        tok._enc = None
-    else:
-        tok = Tokenizer(force=force)
+    tok = Tokenizer(force=args.tokenizer)
     return {"analyze": cmd_analyze, "audit": cmd_audit,
             "baseline": cmd_baseline, "count": cmd_count}[args.cmd](args, tok)
 
