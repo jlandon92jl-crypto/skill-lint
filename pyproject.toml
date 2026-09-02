@@ -1,0 +1,42 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "skill-lint"
+version = "0.2.0"
+description = "Token-budget linter for agent skills. Real tokenizer counts, per-skill budgets, CI enforcement."
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Joey Landon" }]
+requires-python = ">=3.9"
+keywords = ["skills", "tokens", "lint", "ci", "budget", "claude", "agents", "llm"]
+dependencies = []
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Topic :: Software Development :: Quality Assurance",
+]
+
+[project.optional-dependencies]
+tiktoken = ["tiktoken"]
+dev = ["pytest>=7"]
+
+[project.scripts]
+skill-lint = "skill_lint:main"
+
+[project.urls]
+Homepage = "https://github.com/jlandon92jl-crypto/skill-lint"
+Issues = "https://github.com/jlandon92jl-crypto/skill-lint/issues"
+
+[tool.setuptools]
+py-modules = ["skill_lint"]
+
+[tool.setuptools.package-dir]
+"" = "scripts"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
